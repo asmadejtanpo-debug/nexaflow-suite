@@ -1,0 +1,35 @@
+const fs = require("fs");
+const path = require("path");
+
+const DEFAULT_FOLDERS = ["src", "docs", "templates", "tests"];
+
+function initProjectWorkspace(projectName = "new-project") {
+  const rootDir = path.resolve(process.cwd(), projectName);
+
+  if (!fs.existsSync(rootDir)) {
+    fs.mkdirSync(rootDir, { recursive: true });
+  }
+
+  DEFAULT_FOLDERS.forEach((folder) => {
+    const folderPath = path.join(rootDir, folder);
+    if (!fs.existsSync(folderPath)) {
+      fs.mkdirSync(folderPath);
+    }
+  });
+
+  const checklistPath = path.join(rootDir, "docs", "CHECKLIST.md");
+  const checklistContent = [
+    `# ${projectName} - Workflow Checklist`,
+    "",
+    "- [ ] Define core project requirements",
+    "- [ ] Set up initial modules in /src",
+    "- [ ] Write usage documentation in /docs",
+    "- [ ] Run validation tests in /tests",
+  ].join("\n");
+
+  fs.writeFileSync(checklistPath, checklistContent, "utf8");
+  console.log(`Workspace '${projectName}' initialized successfully at: ${rootDir}`);
+}
+
+const targetName = process.argv[2] || "workspace-starter";
+initProjectWorkspace(targetName);
