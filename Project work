@@ -1,0 +1,38 @@
+import shutil
+from pathlib import Path
+
+FILE_CATEGORIES = {
+    "Documents": [".pdf", ".docx", ".doc", ".txt", ".md", ".xlsx", ".csv"],
+    "Images": [".jpg", ".jpeg", ".png", ".gif", ".svg", ".webp"],
+    "Media": [".mp4", ".mov", ".mp3", ".wav"],
+    "Archives": [".zip", ".rar", ".7z", ".tar", ".gz"],
+    "Code": [".py", ".js", ".html", ".css", ".json"],
+}
+
+def organize_directory(target_path: str) -> None:
+    base_dir = Path(target_path)
+    if not base_dir.exists() or not base_dir.is_dir():
+        print(f"Error: Directory '{target_path}' does not exist.")
+        return
+
+    moved_count = 0
+    for item in base_dir.iterdir():
+        if item.is_file():
+            ext = item.suffix.lower()
+            destination_folder = "Others"
+
+            for category, extensions in FILE_CATEGORIES.items():
+                if ext in extensions:
+                    destination_folder = category
+                    break
+
+            dest_dir = base_dir / destination_folder
+            dest_dir.mkdir(exist_ok=True)
+            shutil.move(str(item), str(dest_dir / item.name))
+            moved_count += 1
+
+    print(f"Done! Organized {moved_count} files in '{target_path}'.")
+
+if __name__ == "__main__":
+    folder = input("Enter folder path (leave blank for current directory): ").strip()
+    organize_directory(folder if folder else ".")
